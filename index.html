@@ -509,6 +509,53 @@ body:has(#view.landing) header .clock{visibility:hidden}
  #tourValue{font-size:.79em}
  #zones{gap:3px}
 }
+/* The three worksite replays share one transport and one full-screen viewport. */
+.tourTitle{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:.5em 0}
+.playAll{background:#7be6da;border:1px solid #9bf3ea;color:#092432;border-radius:7px;white-space:nowrap;padding:.47em .9em;font:650 var(--small)/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:0;gap:.36em}
+.playAll:hover{background:#a2fff0;color:#061c2b}
+.playAll svg{fill:currentColor;width:1em;height:1em}
+#tourAll{font-size:clamp(10px,1.36cqw,13px);padding:.36em .84em}
+#view:not(.paired):not(.touring) #tourAllTop,body:not(.tourScreen) #tourRestore,body.tourScreen #view.touring #expand{display:none}
+#tourDip{grid-area:2/1;z-index:2;background:#081523;opacity:0;pointer-events:none}
+#tourValue{margin-left:auto}
+#tourClock{border-left:1px solid #435767;padding-left:.83em;margin-left:.45em;font:600 .86em/1.2 var(--mono);white-space:nowrap;color:#b8cbd9}
+body.tourScreen{overflow:hidden}
+body.tourScreen #view.touring{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;z-index:1000;--in:max(12px,min(2vw,28px),env(safe-area-inset-left),env(safe-area-inset-right))}
+body.tourScreen :is(header,aside){visibility:hidden}
+body.tourScreen .touring #cameraTray{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+body.tourScreen .touring .viewport-top{padding-top:max(8px,env(safe-area-inset-top))}
+@container(min-width:1050px){
+ .touring .viewport-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(500px,47%) minmax(0,1fr);column-gap:12px}
+ .touring #works{grid-area:1/2;width:100%}
+ .touring .viewport-top>.row{grid-area:1/3;justify-self:end}
+ .touring #zones{flex:1}
+ .touring #tourUnit{max-width:30%}
+}
+@container(max-width:600px){
+ .touring .viewport-top>.row,.paired .viewport-top>.row{gap:5px}
+ .touring .viewport-top>.row button,.paired #tourAllTop{font-size:11px;height:31px}
+ .touring #camid{font-size:9px;letter-spacing:.06em}
+ .touring #tourExit,.touring #tourAllTop{padding-inline:.6em}
+ #tourClock{font-size:.8em;padding-left:.6em;margin-left:0}
+}
+@container(max-width:490px){
+ .touring .viewport-top>div:first-child{flex:1;min-width:0}
+ .touring #camname{font-size:12px}
+ .touring #camid{font-size:8px}
+ .touring #tourAllTop svg,.paired #tourAllTop svg{display:none}
+ .paired #tourAllTop{padding-inline:.5em}
+ .tourRead{flex-wrap:wrap;gap:4px}
+ #tourTask{flex:1}
+}
+@media(max-height:520px) and (min-width:600px){
+ body.tourScreen .touring .viewport-top,body.tourScreen .touring #cameraTray{padding-block:4px;row-gap:4px}
+ body.tourScreen .touring .viewport-top>.row button{height:28px}
+ body.tourScreen .touring #tourPanel{font-size:11px}
+ body.tourScreen .touring #tourPanel button{padding:.3em .64em}
+ body.tourScreen .touring #tourNote{margin:.1em 0 .28em}
+ body.tourScreen .touring #views{margin-top:3px;padding-top:1px}
+ body.tourScreen .touring #tourTime{margin-block:2px}
+}
 </style>
 </head>
 <body>
@@ -542,16 +589,18 @@ body:has(#view.landing) header .clock{visibility:hidden}
   <div class="viewport-top row">
    <div><div class="overline" id="camid">CAM 01 &nbsp; / &nbsp; EXTERIOR</div><div class="caption" id="camname">Orbital Habitat Overview</div></div>
    <div class="row">
+    <button type="button" id="tourAllTop" class="playAll" data-icon="play" title="Full screen · Wall → Spire → Bio-pods · 72 seconds">Play All</button>
     <button id="tourExit" class="glass" hidden title="Return to the overview">← Base</button>
     <button class="glass icon" id="labels" aria-label="Toggle scene labels" title="Toggle scene labels" aria-pressed="true" data-icon="focus"></button>
     <button class="glass" id="toggleHud" aria-label="Rover &amp; Humanoid Manual Controller" aria-controls="hud" aria-expanded="false" data-icon="game">Controller</button>
+    <button class="glass icon" id="tourRestore" title="Exit full screen" aria-label="Exit full screen" data-icon="shrink"></button>
     <button class="glass icon" id="expand" title="Expand viewport" aria-label="Expand viewport" data-icon="expand"></button>
    </div>
    <div id="sceneReadout" class="instrument"><span>SCENE: <b>ares_dxb_2050.usd</b></span> <i>|</i> <span class="channel">WebGL PBR</span> <i>|</i> <span>GRAVITY: <b>3.72 m/s²</b></span></div>
    <section id="works" aria-label="Swarm construction">
     <div class="workMeter"><span>Habitat assembly <strong id="percent">68%</strong></span><span>Active humanoids <strong id="headcount">16 units</strong></span></div>
     <div id="workGauge" role="progressbar" aria-label="Habitat assembly" aria-valuemin="0" aria-valuemax="100" aria-valuenow="68"><i></i></div>
-    <div class="tourTitle">Work area walkthroughs</div>
+    <div class="tourTitle">Work area walkthroughs<button type="button" id="tourAll" class="playAll" data-icon="play" title="Full screen · Wall → Spire → Bio-pods · 72 seconds">Play All</button></div>
     <nav id="zones" aria-label="Work area walkthroughs">
      <button id="tourWall" data-zone="0" style="--badge:#ff9752" title="Walk through block handling and seam welding"><b>A</b>Wall <small>6</small></button>
      <button id="tourSpire" data-zone="1" style="--badge:#ffda58" title="Walk through solar mirror installation and alignment"><b>B</b>Spire <small>4</small></button>
@@ -574,13 +623,14 @@ body:has(#view.landing) header .clock{visibility:hidden}
    <button id="sync" data-icon="layers">3D-Print Dome Layer &amp; Oxygen Sync</button>
   </div>
   <div id="marks"></div><div id="povDial" hidden><span id="headingStrip"></span></div>
+  <div id="tourDip" hidden aria-hidden="true"></div>
   <div id="tourPins" hidden role="group" aria-label="Choose a technician in the crew"></div>
   <div id="tourCue" hidden>Drag left or right to move the hands</div>
   <div id="cameraTray">
    <div id="signal" class="tag" hidden aria-live="polite"></div>
    <div id="lifeReadout" class="instrument"><span id="compactWork" class="reading">68% built</span><span>HUMANOIDS: <b class="reading"><span id="activeBots">16</span> ACTIVE</b></span> <i>|</i> <span>FINGER ARTICULATION: <b class="reading">OK</b></span> <i>|</i> <span>O2 RECOVERY: <b id="activeOxygen">98.5%</b></span></div>
    <section id="tourPanel" hidden aria-label="Work area tour controls">
-    <div class="tourRead"><strong id="tourTask" aria-live="polite"></strong><output id="tourValue" aria-live="off"></output></div>
+    <div class="tourRead"><strong id="tourTask" aria-live="polite"></strong><output id="tourValue" aria-live="off"></output><span id="tourClock" hidden aria-live="off"></span></div>
     <div id="tourNote"></div>
     <nav id="tourSteps" aria-label="Work steps"><button></button><button></button><button></button><button></button></nav>
     <input type="range" min="0" max="24" step=".01" value="0" id="tourTime" aria-label="Move the robot through the task" title="Drag to operate the mechanism frame by frame">
@@ -4436,7 +4486,7 @@ function boot(){
  $('deploy').onclick=()=>{if(cfg.n===24||work.phase===8)startWork();cfg.n=24;scenario();playback(true)};
  // Local task replays use the real squad and worksite. They never write
  // to the habitat phase, financial model, or the independent flight clock.
- const tour={zone:-1,time:0,slot:0,shot:0,hold:false,step:-1,operator:null,eye:null,metric:'',locked:false,drag:null};
+ const tour={zone:-1,all:false,wasPlaying:null,time:0,slot:0,shot:0,hold:false,step:-1,operator:null,eye:null,metric:'',locked:false,drag:null};
  const fields=[
    {label:'Regolith wall',crew:6,steps:[
       ['Grip','Collect a printed block','The crew closes both hands around the lift handles. Hydraulic jaws support the block.'],
@@ -4461,6 +4511,8 @@ function boot(){
     ['Confirm','Lock the setting','The technician seats the latch and checks the status lights.']
  ];
  const shots=[...$('tourShots').children],stages=[...$('tourSteps').children],cuts=[0,6,12,17,24];
+ const areaLength=cuts[cuts.length-1],tourLength=areaLength*fields.length;
+ const formatTourTime=t=>String(floor(t/60)).padStart(2,'0')+':'+String(floor(t%60)).padStart(2,'0');
  const unitNo=a=>String(androids.indexOf(a)+1).padStart(2,'0');
  const touring=i=>tour.zone===i;
 
@@ -4515,7 +4567,7 @@ function boot(){
    el.replaceChildren(...actors.map((a,k)=>new Option('Unit '+unitNo(a)+(k>=field.crew?' · Support':''),String(k))));
    el.value=String(tour.slot);tour.operator=actors[tour.slot];tour.step=-1;
    makePins(actors);
-   $('camid').textContent='SQUAD '+'ABC'[i]+'  /  '+actors.length+(actors.length===1?' UNIT':' UNITS')+'  ·  TASK REPLAY';
+   $('camid').textContent=(tour.all?(i+1)+' / '+fields.length+'   ·   ':'')+'SQUAD '+'ABC'[i]+'  /  '+actors.length+(actors.length===1?' UNIT':' UNITS')+(tour.all?'':'  ·  TASK REPLAY');
    $('camname').textContent=field.label;
    $('tourNext').textContent=['Spire →','Bio-pods →','Base →'][i];
    const list=tour.slot>=field.crew?fieldSupport:field.steps;
@@ -4528,7 +4580,7 @@ function boot(){
       if(b.getAttribute('aria-pressed')!==value)b.setAttribute('aria-pressed',value)
    });
    setText(shots[0],free?'Follow':'Guide');
-   setText($('tourPause'),tour.time>=24?'Restart':tour.hold||!play?'Play':'Pause');
+   setText($('tourPause'),tour.time>=areaLength?'Restart':tour.hold||!play?'Play':'Pause');
  }
  function tourReadout(){
    const t=tour.time,step=t<6?0:t<12?1:t<17?2:3,field=fields[tour.zone];
@@ -4539,26 +4591,83 @@ function boot(){
       setText($('tourTask'),list[step][1]);setText($('tourNote'),list[step][2])
    }
    setText($('tourValue'),tour.metric);
-   const el=$('tourTime');
-   el.value=t;el.style.setProperty('--pct',100*t/24+'%');
-   el.setAttribute('aria-valuetext',list[step][0]+' · '+t.toFixed(1)+' seconds');
+   const el=$('tourTime'),elapsed=t+(tour.all?tour.zone*areaLength:0);
+   if(tour.all){
+      setText($('tourClock'),formatTourTime(elapsed)+' / '+formatTourTime(tourLength));
+      // Fade only the 3D layer, with a fully clear frame when paused or scrubbing.
+      const edge=tour.zone===fields.length-1?t:min(t,areaLength-t);
+      const shade=play&&!tour.hold?1-smooth(.1,.48,edge):0;
+      const dip=$('tourDip');
+      if(dip.hidden!==(shade===0))dip.hidden=shade===0;
+      if(shade)dip.style.opacity=String(shade)
+   }
+   el.value=elapsed;el.style.setProperty('--pct',100*elapsed/el.max+'%');
+   el.setAttribute('aria-valuetext',field.label+' · '+list[step][0]+' · '+elapsed.toFixed(1)+' seconds');
    tourButtons()
  }
  function workShot(k,seconds=.69){
    tour.shot=k;fly(13+tour.zone,true);flight.duration=seconds;tourButtons()
  }
- function openTour(i){
+ function openTour(i,all=false,time=0,held=false){
+   const entering=tour.zone<0;
+   if(tour.all&&!all)endPlaylist();
+   tour.all=all;tour.shot=0;
    select(-1);closeManual();pointers.clear();
-   tour.zone=i;tour.time=0;tour.hold=false;tour.eye=null;tour.locked=false;tour.drag=null;
+   tour.zone=i;tour.time=time;tour.hold=held;tour.eye=null;tour.locked=false;tour.drag=null;
    heading(13+i,fields[i].label,'SQUAD '+'ABC'[i]);
    view.classList.add('touring');
    view.style.setProperty('--tour-color',zoneButtons[i].style.getPropertyValue('--badge'));
    $('tourPanel').hidden=$('tourUnit').hidden=$('tourExit').hidden=false;
+   $('tourClock').hidden=!all;$('tourDip').hidden=true;
+   $('tourTime').max=String(all?tourLength:areaLength);
+   $('tourTime').setAttribute('aria-label',all?'Seek through Wall, Spire and Bio-pods':'Move the robot through the task');
    tourRoster(true);tour.metric='';tourReadout();
    canvas.setAttribute('aria-label',fields[i].label+'. Drag to orbit or choose a work step below.');
-   shadowFootprint(true);resize();workShot(0,1.38);playback(true);
+   if(entering)shadowFootprint(true);
+   if(all){
+      // Follow immediately under the dip. Flying between worksites would cross the structures.
+      flight=null;follow=13+i;free=false;
+   }else{workShot(0,1.38);playback(true)}
+   if(entering||!all)resize();
  }
+ function advanceTour(dt){
+   const time=tour.time+dt;
+   if(time<areaLength){tour.time=time;return}
+   if(tour.zone+1<fields.length){openTour(tour.zone+1,true,time-areaLength);return}
+   tour.time=areaLength;tour.hold=true
+ }
+ function leaveTourScreen(){
+   document.body.classList.remove('tourScreen');
+   if(document.fullscreenElement===view)document.exitFullscreen().catch(()=>{});
+ }
+ function endPlaylist(){
+   tour.all=false;
+   $('tourClock').hidden=$('tourDip').hidden=true;
+   $('tourTime').max=String(areaLength);
+   leaveTourScreen();
+   if(tour.wasPlaying!==null&&tour.wasPlaying!==play)playback(tour.wasPlaying);
+   tour.wasPlaying=null;
+ }
+ function playAll(){
+   if(tour.wasPlaying===null)tour.wasPlaying=play;
+   document.body.classList.add('tourScreen');
+   // Run in the click event so the browser can enter full screen. An embedded
+   // browser may deny it, in which case the viewport still fills the window.
+   if(!document.fullscreenElement&&view.requestFullscreen){
+      view.requestFullscreen().catch(()=>{})
+   }
+   if(!play)playback(true);
+   openTour(0,true);
+   $('tourPause').focus({preventScroll:true});
+ }
+ $('tourAll').onclick=$('tourAllTop').onclick=playAll;
+ $('tourRestore').onclick=leaveTourScreen;
+ document.addEventListener('fullscreenchange',()=>{
+   if(document.fullscreenElement===view&&!document.body.classList.contains('tourScreen'))leaveTourScreen();
+   else if(!document.fullscreenElement)document.body.classList.remove('tourScreen')
+ });
  function closeTour(){
+   if(tour.all)endPlaylist();
    tour.zone=-1;tour.eye=null;tour.operator=null;tour.drag=null;
    pins.hidden=cue.hidden=true;
    view.classList.remove('touring');$('tourPanel').hidden=$('tourUnit').hidden=$('tourExit').hidden=true;
@@ -4570,7 +4679,7 @@ function boot(){
    workShot(time===0?0:free?0:tour.shot);playback(true)
  }
  function pauseTour(){
-   if(tour.time>=24){restartTour();return}
+   if(tour.time>=areaLength){if(tour.all)playAll();else restartTour();return}
    tour.hold=play&&!tour.hold;if(!play)playback(true);
    tourButtons()
  }
@@ -4580,7 +4689,7 @@ function boot(){
    openTour(j);
  });
  $('tourExit').onclick=()=>choose(0);
- $('tourNext').onclick=()=>tour.zone<2?openTour(tour.zone+1):choose(0);
+ $('tourNext').onclick=()=>tour.zone<2?openTour(tour.zone+1,tour.all):choose(0);
  $('tourUnit').onchange=e=>focusOperator(+e.target.value);
  function focusOperator(slot){
    tour.slot=slot;tour.locked=true;tourRoster();
@@ -4591,7 +4700,13 @@ function boot(){
  shots.forEach((el,k)=>el.onclick=()=>workShot(k));
  $('tourPause').onclick=pauseTour;
  $('tourReplay').onclick=()=>restartTour();
- $('tourTime').oninput=e=>{tour.hold=true;tour.time=+e.target.value;tourButtons()};
+ $('tourTime').oninput=e=>{
+   const elapsed=+e.target.value;
+   const i=tour.all?min(fields.length-1,floor(elapsed/areaLength)):tour.zone;
+   const t=elapsed-(tour.all?i*areaLength:0);
+   if(i!==tour.zone)openTour(i,true,t,true);
+   else{tour.hold=true;tour.time=t;tourButtons()}
+ };
  // Full-squad establishing shot, then a moving three-quarter view and a
  // tighter tool lens. The operator and the part supply both focus points.
  function workCamera(aspect){
@@ -5803,7 +5918,12 @@ function boot(){
    if(preparing){windowStart=now;frames=0;requestAnimationFrame(render);return}
    if(landing.active&&showMission(dt)){windowStart=now;frames=0;requestAnimationFrame(render);return}
    if(landing.unveil>0){landing.unveil=max(0,landing.unveil-dt);cover.style.opacity=String(smooth(0,.93,landing.unveil))}
-   if(play){
+   if(tour.all){
+     // Animate the selected crew against its replay clock. Leave construction,
+     // the rover, mission clock and financial model exactly where they were.
+     if(play&&!tour.hold)advanceTour(dt);
+     pose(0);
+   }else if(play){
      simTime+=dt;driveTime+=dt;advanceWorks(dt);
      if(mode===CREW_CAM)advanceCrew(dt);
      if(courseSync)updateSync(dt);
