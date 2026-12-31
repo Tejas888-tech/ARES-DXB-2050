@@ -1,0 +1,2 @@
+ARES_Mission_00_The_First_Landing.mp4 filter=lfs diff=lfs merge=lfs -text
+ARES_RTX/FirstLanding/FirstLanding.usdc filter=lfs diff=lfs merge=lfs -text
